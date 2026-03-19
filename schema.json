@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "moody-box board",
+  "type": "object",
+  "required": ["cards"],
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "content", "x", "y"],
+        "properties": {
+          "id": { "type": "integer", "description": "Unique card ID" },
+          "type": {
+            "type": "string",
+            "enum": ["idea", "note", "image", "link", "palette"],
+            "description": "idea=short thought, note=longer text, image=URL or file:/// path, link=clickable URL, palette=comma-separated hex colors"
+          },
+          "content": { "type": "string", "description": "The card content. For image: a URL or file:/// path. For palette: comma-separated hex colors like '#e94560,#533483'." },
+          "x": { "type": "number", "description": "X position on canvas (0-4000)" },
+          "y": { "type": "number", "description": "Y position on canvas (0-4000)" }
+        }
+      }
+    }
+  }
+}

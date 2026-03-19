@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>moody-box</title>
+  <style>
+    /* ===== Design Tokens (OpenProps-based, earthy palette) ===== */
+    :root {
+      /* — Colors: Earthy scale — */
+      --earth-0: #faf7f4;
+      --earth-1: #f5f0eb;
+      --earth-2: #ece5dd;
+      --earth-3: #d9cfc4;
+      --earth-4: #c4a882;
+      --earth-5: #b8a08a;
+      --earth-6: #786c60;
+      --earth-7: #5c4f43;
+      --earth-8: #3b322a;
+
+      /* — Colors: Accent families — */
+      --sienna-6: #9c4f2b;
+      --sienna-7: #8b4726;
+      --violet-6: #7b6b8a;
+      --slate-6: #527286;
+      --sage-6: #567248;
+      --steel-6: #55768b;
+      --gold-7: #936b09;
+
+      /* — Surfaces (light earthy theme) — */
+      --surface-1: var(--earth-0);
+      --surface-2: var(--earth-1);
+      --surface-3: var(--earth-2);
+      --surface-4: var(--earth-3);
+
+      /* — Text — */
+      --text-1: var(--earth-8);
+      --text-2: var(--earth-7);
+      --text-muted: var(--earth-6);
+      --text-on-brand: var(--earth-0);
+
+      /* — Brand — */
+      --brand: var(--sienna-6);
+      --brand-hover: var(--sienna-7);
+
+      /* — Borders — */
+      --border-subtle: var(--earth-5);
+      --border-accent: var(--earth-4);
+
+      /* — Dot grid — */
+      --canvas-dot: var(--earth-3);
+
+      /* — Semantic tag colors — */
+      --tag-idea: var(--violet-6);
+      --tag-image: var(--steel-6);
+      --tag-note: var(--sienna-6);
+      --tag-link: var(--sage-6);
+      --tag-palette: var(--gold-7);
+
+      /* — Link text — */
+      --link-color: var(--slate-6);
+
+      /* — Typography (from OpenProps) — */
+      --font-sans: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      --font-size-00: .625rem;
+      --font-size-0: .75rem;
+      --font-size-1: 1rem;
+      --font-size-2: 1.1rem;
+      --font-size-3: 1.25rem;
+      --font-weight-6: 600;
+      --font-lineheight-3: 1.5;
+
+      /* — Spacing (from OpenProps size scale) — */
+      --size-1: .25rem;
+      --size-2: .5rem;
+      --size-3: 1rem;
+      --size-4: 1.25rem;
+      --size-5: 1.5rem;
+      --size-6: 1.75rem;
+      --size-7: 2rem;
+
+      /* — Radii (from OpenProps) — */
+      --radius-2: 4px;
+      --radius-3: 6px;
+      --radius-4: 8px;
+      --radius-5: 12px;
+      --radius-round: 1e5px;
+
+      /* — Shadows (warm-tinted) — */
+      --shadow-2: 0 2px 12px rgba(90,70,50,0.08);
+      --shadow-3: 0 4px 20px rgba(90,70,50,0.12);
+      --shadow-card-hover: 0 6px 28px rgba(160,82,45,0.15);
+
+      /* — Transitions — */
+      --ease-2: cubic-bezier(.25, 0, .4, 1);
+      --transition-quick: 0.15s var(--ease-2);
+
+      /* — Z-index layers — */
+      --layer-toolbar: 100;
+      --layer-card-dragging: 50;
+      --layer-overlay: 200;
+
+      /* — Layout — */
+      --toolbar-height: 48px;
+      --canvas-size: 4000px;
+      --canvas-dot-size: 24px;
+      --card-min-w: 180px;
+      --card-max-w: 360px;
+      --swatch-size: 28px;
+
+      /* — Overlay — */
+      --overlay-bg: rgba(0,0,0,0.6);
+
+      /* — Modal — */
+      --modal-width: 400px;
+    }
+
+    /* ===== Reset ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ===== Base ===== */
+    body {
+      font-family: var(--font-sans);
+      background: var(--surface-1);
+      color: var(--text-1);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===== Toolbar ===== */
+    #toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--toolbar-height);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--size-3);
+      gap: var(--size-3);
+      z-index: var(--layer-toolbar);
+    }
+
+    #toolbar h1 {
+      font-size: var(--font-size-1);
+      font-weight: var(--font-weight-6);
+      color: var(--brand);
+      margin-right: auto;
+    }
+
+    .tool-btn {
+      background: var(--surface-4);
+      border: 1px solid var(--border-accent);
+      color: var(--text-1);
+      padding: var(--size-1) var(--size-4);
+      border-radius: var(--radius-3);
+      cursor: pointer;
+      font-size: var(--font-size-0);
+      transition: background var(--transition-quick);
+    }
+
+    .tool-btn:hover { background: var(--border-accent); }
+
+    /* ===== Canvas ===== */
+    #canvas {
+      position: absolute;
+      top: var(--toolbar-height);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: auto;
+      cursor: crosshair;
+    }
+
+    #canvas-inner {
+      position: relative;
+      width: var(--canvas-size);
+      height: var(--canvas-size);
+      background-image:
+        radial-gradient(circle, var(--canvas-dot) 1px, transparent 1px);
+      background-size: var(--canvas-dot-size) var(--canvas-dot-size);
+    }
+
+    /* ===== Card ===== */
+    .card {
+      position: absolute;
+      min-width: var(--card-min-w);
+      max-width: var(--card-max-w);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-5);
+      padding: var(--size-4);
+      cursor: grab;
+      user-select: none;
+      box-shadow: var(--shadow-2);
+      transition: box-shadow var(--transition-quick);
+    }
+
+    .card:hover { box-shadow: var(--shadow-card-hover); }
+    .card.dragging { cursor: grabbing; opacity: 0.85; z-index: var(--layer-card-dragging); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--size-2);
+    }
+
+    .card-tag {
+      font-size: var(--font-size-00);
+      padding: var(--size-1) var(--size-2);
+      border-radius: var(--radius-round);
+      font-weight: var(--font-weight-6);
+      text-transform: uppercase;
+      color: var(--text-on-brand);
+    }
+
+    .tag-idea { background: var(--tag-idea); }
+    .tag-image { background: var(--tag-image); }
+    .tag-note { background: var(--tag-note); }
+    .tag-link { background: var(--tag-link); }
+    .tag-palette { background: var(--tag-palette); }
+
+    .card-delete {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: var(--font-size-1);
+      line-height: 1;
+      padding: var(--size-1);
+    }
+
+    .card-delete:hover { color: var(--brand); }
+
+    .card-body {
+      font-size: var(--font-size-0);
+      line-height: var(--font-lineheight-3);
+      word-wrap: break-word;
+    }
+
+    .card-body img {
+      max-width: 100%;
+      border-radius: var(--radius-3);
+      margin-top: var(--size-2);
+    }
+
+    .card-body a {
+      color: var(--link-color);
+      text-decoration: none;
+    }
+
+    .card-body a:hover { text-decoration: underline; }
+
+    .color-swatch {
+      display: inline-block;
+      width: var(--swatch-size);
+      height: var(--swatch-size);
+      border-radius: var(--radius-3);
+      margin: var(--size-1);
+      border: 2px solid var(--surface-4);
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-bg);
+      z-index: var(--layer-overlay);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-5);
+      padding: var(--size-5);
+      width: var(--modal-width);
+      max-width: 90vw;
+    }
+
+    .modal h2 {
+      font-size: var(--font-size-1);
+      margin-bottom: var(--size-3);
+      color: var(--brand);
+    }
+
+    .modal label {
+      display: block;
+      font-size: var(--font-size-0);
+      margin-bottom: var(--size-1);
+      color: var(--text-2);
+    }
+
+    .modal select,
+    .modal input,
+    .modal textarea {
+      width: 100%;
+      padding: var(--size-2) var(--size-3);
+      margin-bottom: var(--size-3);
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-3);
+      color: var(--text-1);
+      font-size: var(--font-size-0);
+      font-family: inherit;
+    }
+
+    .modal textarea { resize: vertical; min-height: 80px; }
+
+    .modal-actions {
+      display: flex;
+      gap: var(--size-2);
+      justify-content: flex-end;
+    }
+
+    .modal-actions button {
+      padding: var(--size-2) var(--size-5);
+      border-radius: var(--radius-3);
+      border: none;
+      cursor: pointer;
+      font-size: var(--font-size-0);
+    }
+
+    .btn-cancel { background: var(--surface-4); color: var(--text-1); }
+    .btn-add { background: var(--brand); color: var(--text-on-brand); font-weight: var(--font-weight-6); }
+    .btn-add:hover { background: var(--brand-hover); }
+
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <h1>moody-box</h1>
+    <button class="tool-btn" onclick="openModal()">+ Add Card</button>
+    <button class="tool-btn" id="btn-link" onclick="linkFile()">Link File</button>
+  </div>
+
+  <div id="canvas">
+    <div id="canvas-inner"></div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2>Add to moodboard</h2>
+      <label>Type</label>
+      <select id="card-type">
+        <option value="idea">Idea</option>
+        <option value="note">Note</option>
+        <option value="image">Image URL</option>
+        <option value="link">Link</option>
+        <option value="palette">Color Palette</option>
+      </select>
+      <label>Content</label>
+      <textarea id="card-content" placeholder="Your idea, note, URL, or comma-separated hex colors..."></textarea>
+      <div id="file-picker-row" style="display:none;">
+        <label>Or pick an image file</label>
+        <input type="file" id="card-file" accept="image/*">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-add" onclick="addCardFromModal()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvasInner = document.getElementById('canvas-inner');
+    const canvasEl = document.getElementById('canvas');
+    let cards = [];
+    let nextId = 1;
+
+    // --- Persistence: IndexedDB (auto-save) ---
+    const DB_NAME = 'moody-box';
+    const DB_STORE = 'board';
+    const DB_KEY = 'current';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToDB() {
+      const db = await openDB();
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put({ cards }, DB_KEY);
+      db.close();
+      saveToLinkedFile();
+    }
+
+    async function loadFromDB() {
+      try {
+        const db = await openDB();
+        const data = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(DB_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (!data) return false;
+        canvasInner.querySelectorAll('.card').forEach(c => c.remove());
+        cards = data.cards || [];
+        nextId = cards.reduce((max, c) => Math.max(max, c.id + 1), 1);
+        cards.forEach(c => renderCard(c));
+        return true;
+      } catch (e) {
+        console.error('Failed to load from IndexedDB:', e);
+        return false;
+      }
+    }
+
+    // --- Persistence: File System Access API (remembered handle) ---
+    const HANDLE_KEY = 'file-handle';
+    let fileHandle = null;
+
+    async function storeHandle(handle) {
+      fileHandle = handle;
+      const db = await openDB();
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(handle, HANDLE_KEY);
+      db.close();
+      updateLinkButton();
+    }
+
+    async function restoreHandle() {
+      try {
+        const db = await openDB();
+        const handle = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const req = tx.objectStore(DB_STORE).get(HANDLE_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (handle) {
+          fileHandle = handle;
+          updateLinkButton();
+        }
+      } catch (e) {
+        console.error('Failed to restore file handle:', e);
+      }
+    }
+
+    function updateLinkButton() {
+      const btn = document.getElementById('btn-link');
+      btn.textContent = fileHandle ? `Linked: ${fileHandle.name}` : 'Link File';
+    }
+
+    async function linkFile() {
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+        });
+        await storeHandle(handle);
+        await loadFromLinkedFile();
+      } catch (e) {
+        if (e.name !== 'AbortError') console.error('Link failed:', e);
+      }
+    }
+
+    async function saveToLinkedFile() {
+      if (!fileHandle) return;
+      try {
+        const perm = await fileHandle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          const req = await fileHandle.requestPermission({ mode: 'readwrite' });
+          if (req !== 'granted') return;
+        }
+        const writable = await fileHandle.createWritable();
+        await writable.write(JSON.stringify({ cards }, null, 2));
+        await writable.close();
+      } catch (e) {
+        console.error('File save failed:', e);
+      }
+    }
+
+    async function loadFromLinkedFile() {
+      if (!fileHandle) return;
+      try {
+        const perm = await fileHandle.queryPermission({ mode: 'read' });
+        if (perm !== 'granted') {
+          const req = await fileHandle.requestPermission({ mode: 'read' });
+          if (req !== 'granted') return;
+        }
+        const file = await fileHandle.getFile();
+        const data = JSON.parse(await file.text());
+        canvasInner.querySelectorAll('.card').forEach(c => c.remove());
+        cards = data.cards || [];
+        nextId = cards.reduce((max, c) => Math.max(max, c.id + 1), 1);
+        cards.forEach(c => renderCard(c));
+        saveToDB();
+      } catch (e) {
+        console.error('File load failed:', e);
+      }
+    }
+
+
+    // --- Card rendering ---
+    function renderCard(card) {
+      const el = document.createElement('div');
+      el.className = 'card';
+      el.dataset.id = card.id;
+      el.style.left = card.x + 'px';
+      el.style.top = card.y + 'px';
+
+      let bodyHTML = '';
+      switch (card.type) {
+        case 'image':
+          bodyHTML = `<img src="${escapeHtml(card.content)}" alt="moodboard image" loading="lazy">`;
+          break;
+        case 'link':
+          bodyHTML = `<a href="${escapeHtml(card.content)}" target="_blank" rel="noopener">${escapeHtml(card.content)}</a>`;
+          break;
+        case 'palette':
+          bodyHTML = card.content.split(',').map(c =>
+            `<span class="color-swatch" style="background:${escapeHtml(c.trim())}"></span>`
+          ).join('');
+          break;
+        default:
+          bodyHTML = escapeHtml(card.content);
+      }
+
+      el.innerHTML = `
+        <div class="card-header">
+          <span class="card-tag tag-${card.type}">${card.type}</span>
+          <button class="card-delete" onclick="deleteCard(${card.id})">&times;</button>
+        </div>
+        <div class="card-body">${bodyHTML}</div>
+      `;
+
+      makeDraggable(el, card);
+      canvasInner.appendChild(el);
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    // --- Drag ---
+    function makeDraggable(el, card) {
+      let startX, startY, origX, origY;
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.card-delete')) return;
+        e.preventDefault();
+        el.classList.add('dragging');
+        el.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = card.x;
+        origY = card.y;
+
+        const onMove = (e2) => {
+          card.x = origX + (e2.clientX - startX);
+          card.y = origY + (e2.clientY - startY);
+          el.style.left = card.x + 'px';
+          el.style.top = card.y + 'px';
+        };
+
+        const onUp = () => {
+          el.classList.remove('dragging');
+          el.removeEventListener('pointermove', onMove);
+          el.removeEventListener('pointerup', onUp);
+          saveToDB();
+        };
+
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+    }
+
+    // --- Add / Delete ---
+    function addCard(type, content, x, y) {
+      const card = { id: nextId++, type, content, x: x ?? 100, y: y ?? 100 };
+      cards.push(card);
+      renderCard(card);
+      saveToDB();
+      return card;
+    }
+
+    function deleteCard(id) {
+      cards = cards.filter(c => c.id !== id);
+      const el = canvasInner.querySelector(`.card[data-id="${id}"]`);
+      if (el) el.remove();
+      saveToDB();
+    }
+
+    // --- Modal ---
+    function openModal() {
+      document.getElementById('modal').classList.add('active');
+      document.getElementById('card-content').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+      document.getElementById('card-content').value = '';
+      document.getElementById('card-file').value = '';
+      document.getElementById('file-picker-row').style.display = 'none';
+      document.getElementById('card-type').value = 'idea';
+    }
+
+    // Show/hide file picker based on type
+    document.getElementById('card-type').addEventListener('change', (e) => {
+      document.getElementById('file-picker-row').style.display =
+        e.target.value === 'image' ? '' : 'none';
+    });
+
+    function addCardFromModal() {
+      const type = document.getElementById('card-type').value;
+      const fileInput = document.getElementById('card-file');
+      const content = document.getElementById('card-content').value.trim();
+
+      // Place near center of visible canvas area
+      const rect = canvasEl.getBoundingClientRect();
+      const x = canvasEl.scrollLeft + rect.width / 2 - 90 + (Math.random() * 120 - 60);
+      const y = canvasEl.scrollTop + rect.height / 2 - 60 + (Math.random() * 120 - 60);
+
+      if (type === 'image' && fileInput.files.length > 0) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          addCard('image', e.target.result, x, y);
+          closeModal();
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+        return;
+      }
+
+      if (!content) return;
+      addCard(type, content, x, y);
+      closeModal();
+    }
+
+    // --- Click-to-add on canvas ---
+    canvasInner.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.card')) return;
+      const rect = canvasInner.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      // Quick-add a blank idea card at click position
+      const content = prompt('Quick idea:');
+      if (content) addCard('idea', content, x, y);
+    });
+
+    // --- Keyboard shortcut ---
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'n' && !e.ctrlKey && !e.metaKey && e.target === document.body) {
+        openModal();
+      }
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // --- API for AI agents (window.moodyBox) ---
+    window.moodyBox = {
+      add: (type, content, x, y) => addCard(type, content, x, y),
+      remove: (id) => deleteCard(id),
+      list: () => [...cards],
+      reload: () => loadFromDB(),
+      clear: () => {
+        canvasInner.querySelectorAll('.card').forEach(c => c.remove());
+        cards = [];
+        nextId = 1;
+        saveToDB();
+      }
+    };
+
+    // Auto-load on start
+    (async () => {
+      await restoreHandle();
+      await loadFromDB();
+    })();
+  </script>
+</body>
+</html>

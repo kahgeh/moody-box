@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>moody-box — earthy palette preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f5f0eb;
+      color: #3b322a;
+      padding: 40px;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    p.sub { color: #786c60; margin-bottom: 32px; }
+    .section { margin-bottom: 36px; }
+    .section h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: #786c60; margin-bottom: 12px; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .swatch {
+      width: 100px; height: 80px;
+      border-radius: 10px;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .swatch span { opacity: 0.8; font-weight: 400; font-size: 10px; }
+
+    /* --- Demo card --- */
+    .demo { margin-top: 40px; }
+    .demo h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; color: #786c60; margin-bottom: 16px; }
+    .demo-canvas {
+      background: #f5f0eb;
+      background-image: radial-gradient(circle, #d9cfc4 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-radius: 12px;
+      padding: 32px;
+      border: 1px solid #d9cfc4;
+      display: flex; gap: 20px; flex-wrap: wrap;
+    }
+    .demo-card {
+      min-width: 180px; max-width: 280px;
+      background: #faf7f4;
+      border: 1px solid #d9cfc4;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 12px rgba(90,70,50,0.08);
+    }
+    .demo-card .tag {
+      display: inline-block;
+      font-size: 10px; padding: 2px 8px;
+      border-radius: 100px;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .demo-card .body { font-size: 13px; line-height: 1.5; }
+
+    .toolbar-demo {
+      background: #ece5dd;
+      border: 1px solid #d9cfc4;
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 20px;
+    }
+    .toolbar-demo h3 { font-size: 14px; font-weight: 600; color: #9c4f2b; margin-right: auto; }
+    .toolbar-demo button {
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid #c4a882;
+    }
+    .btn-primary { background: #9c4f2b; color: #faf7f4; border-color: #8b4726; }
+    .btn-secondary { background: #d9cfc4; color: #3b322a; }
+  </style>
+</head>
+<body>
+  <h1>moody-box earthy palette</h1>
+  <p class="sub">Warm, natural tones — light background, earthy accents</p>
+
+  <!-- Surfaces -->
+  <div class="section">
+    <h2>Surfaces</h2>
+    <div class="row">
+      <div class="swatch" style="background:#faf7f4; color:#3b322a;">surface-1 <span>#faf7f4</span></div>
+      <div class="swatch" style="background:#f5f0eb; color:#3b322a;">surface-2 <span>#f5f0eb</span></div>
+      <div class="swatch" style="background:#ece5dd; color:#3b322a;">surface-3 <span>#ece5dd</span></div>
+      <div class="swatch" style="background:#d9cfc4; color:#3b322a;">surface-4 <span>#d9cfc4</span></div>
+    </div>
+  </div>
+
+  <!-- Text -->
+  <div class="section">
+    <h2>Text</h2>
+    <div class="row">
+      <div class="swatch" style="background:#3b322a; color:#faf7f4;">text-1 <span>#3b322a</span></div>
+      <div class="swatch" style="background:#5c4f43; color:#faf7f4;">text-2 <span>#5c4f43</span></div>
+      <div class="swatch" style="background:#786c60; color:#faf7f4;">text-muted <span>#786c60</span></div>
+    </div>
+  </div>
+
+  <!-- Brand / Accent -->
+  <div class="section">
+    <h2>Brand &amp; Accent</h2>
+    <div class="row">
+      <div class="swatch" style="background:#9c4f2b; color:#faf7f4;">brand (sienna) <span>#9c4f2b</span></div>
+      <div class="swatch" style="background:#8b4726; color:#faf7f4;">brand-hover <span>#8b4726</span></div>
+      <div class="swatch" style="background:#c4a882; color:#3b322a;">border-accent <span>#c4a882</span></div>
+      <div class="swatch" style="background:#b8a08a; color:#3b322a;">border-subtle <span>#b8a08a</span></div>
+    </div>
+  </div>
+
+  <!-- Tag Colors -->
+  <div class="section">
+    <h2>Tag Colors</h2>
+    <div class="row">
+      <div class="swatch" style="background:#7b6b8a; color:#faf7f4;">idea <span>#7b6b8a</span></div>
+      <div class="swatch" style="background:#55768b; color:#faf7f4;">image <span>#55768b</span></div>
+      <div class="swatch" style="background:#9c4f2b; color:#faf7f4;">note <span>#9c4f2b</span></div>
+      <div class="swatch" style="background:#5e7a50; color:#faf7f4;">link <span>#5e7a50</span></div>
+      <div class="swatch" style="background:#936b09; color:#faf7f4;">palette <span>#936b09</span></div>
+    </div>
+  </div>
+
+  <!-- Link -->
+  <div class="section">
+    <h2>Link Color</h2>
+    <div class="row">
+      <div class="swatch" style="background:#527286; color:#faf7f4;">link text <span>#527286</span></div>
+    </div>
+  </div>
+
+  <!-- Canvas dot -->
+  <div class="section">
+    <h2>Canvas Dot</h2>
+    <div class="row">
+      <div class="swatch" style="background:#d9cfc4; color:#3b322a;">dot <span>#d9cfc4</span></div>
+    </div>
+  </div>
+
+  <!-- Shadow preview -->
+  <div class="section">
+    <h2>Shadows</h2>
+    <div class="row">
+      <div class="swatch" style="background:#faf7f4; box-shadow: 0 2px 12px rgba(90,70,50,0.08);">shadow-2 <span>rgba(90,70,50,0.08)</span></div>
+      <div class="swatch" style="background:#faf7f4; box-shadow: 0 4px 20px rgba(90,70,50,0.12);">shadow-3 <span>rgba(90,70,50,0.12)</span></div>
+      <div class="swatch" style="background:#faf7f4; box-shadow: 0 6px 28px rgba(160,82,45,0.15);">card-hover <span>sienna 15%</span></div>
+    </div>
+  </div>
+
+  <!-- Live demo -->
+  <div class="demo">
+    <h2>Live Preview</h2>
+    <div class="toolbar-demo">
+      <h3>moody-box</h3>
+      <button class="btn-primary">+ Add Card</button>
+      <button class="btn-secondary">Reload</button>
+    </div>
+    <div class="demo-canvas">
+      <div class="demo-card">
+        <div class="tag" style="background:#7b6b8a; color:#faf7f4;">idea</div>
+        <div class="body">Terracotta tile layout for the landing page hero</div>
+      </div>
+      <div class="demo-card">
+        <div class="tag" style="background:#9c4f2b; color:#faf7f4;">note</div>
+        <div class="body">Keep the typography warm — pair a geometric sans with a soft serif for headings</div>
+      </div>
+      <div class="demo-card">
+        <div class="tag" style="background:#5e7a50; color:#faf7f4;">link</div>
+        <div class="body" style="color:#527286; text-decoration: underline;">https://example.com/inspiration</div>
+      </div>
+      <div class="demo-card">
+        <div class="tag" style="background:#936b09; color:#faf7f4;">palette</div>
+        <div class="body" style="display:flex; gap:4px; margin-top:4px;">
+          <span style="width:28px;height:28px;border-radius:6px;background:#9c4f2b;display:inline-block;border:2px solid #d9cfc4;"></span>
+          <span style="width:28px;height:28px;border-radius:6px;background:#c4a882;display:inline-block;border:2px solid #d9cfc4;"></span>
+          <span style="width:28px;height:28px;border-radius:6px;background:#5e7a50;display:inline-block;border:2px solid #d9cfc4;"></span>
+          <span style="width:28px;height:28px;border-radius:6px;background:#527286;display:inline-block;border:2px solid #d9cfc4;"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
