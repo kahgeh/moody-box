@@ -26,6 +26,7 @@
       --sage-6: #567248;
       --steel-6: #55768b;
       --gold-7: #936b09;
+      --teal-6: #4a8b7f;
 
       /* — Surfaces (light earthy theme) — */
       --surface-1: var(--earth-0);
@@ -96,12 +97,16 @@
       --transition-quick: 0.15s var(--ease-2);
 
       /* — Z-index layers — */
+      --layer-toolbox: 100;
       --layer-toolbar: 100;
+      --layer-frame: 1;
+      --layer-card: 10;
       --layer-card-dragging: 50;
       --layer-overlay: 200;
 
       /* — Layout — */
       --toolbar-height: 48px;
+      --toolbox-width: 52px;
       --canvas-size: 4000px;
       --canvas-dot-size: 24px;
       --card-min-w: 180px;
@@ -113,6 +118,13 @@
 
       /* — Modal — */
       --modal-width: 400px;
+
+      /* — Frame — */
+      --frame-border: var(--teal-6);
+      --frame-bg: rgba(74, 139, 127, 0.06);
+      --frame-label-bg: var(--teal-6);
+      --frame-min-w: 200px;
+      --frame-min-h: 150px;
     }
 
     /* ===== Reset ===== */
@@ -138,7 +150,7 @@
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
-      padding: 0 var(--size-3);
+      padding: 0 var(--size-3) 0 calc(var(--toolbox-width) + var(--size-3));
       gap: var(--size-3);
       z-index: var(--layer-toolbar);
     }
@@ -163,15 +175,86 @@
 
     .tool-btn:hover { background: var(--border-accent); }
 
+    /* ===== Floating Toolbox ===== */
+    #toolbox {
+      position: fixed;
+      top: var(--toolbar-height);
+      left: 0;
+      bottom: 0;
+      width: var(--toolbox-width);
+      background: var(--surface-2);
+      border-right: 1px solid var(--border-subtle);
+      z-index: var(--layer-toolbox);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--size-3) 0;
+      gap: var(--size-2);
+    }
+
+    .toolbox-btn {
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-4);
+      cursor: pointer;
+      color: var(--text-2);
+      font-size: 18px;
+      transition: all var(--transition-quick);
+      position: relative;
+    }
+
+    .toolbox-btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-accent);
+      color: var(--text-1);
+    }
+
+    .toolbox-btn.active {
+      background: var(--surface-4);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .toolbox-btn[title]::after {
+      content: attr(title);
+      position: absolute;
+      left: calc(100% + 8px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--earth-8);
+      color: var(--earth-0);
+      font-size: var(--font-size-00);
+      padding: 3px 8px;
+      border-radius: var(--radius-3);
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--transition-quick);
+    }
+
+    .toolbox-btn:hover[title]::after { opacity: 1; }
+
+    .toolbox-sep {
+      width: 28px;
+      height: 1px;
+      background: var(--border-subtle);
+      margin: var(--size-1) 0;
+    }
+
     /* ===== Canvas ===== */
     #canvas {
       position: absolute;
       top: var(--toolbar-height);
-      left: 0;
+      left: var(--toolbox-width);
       right: 0;
       bottom: 0;
       overflow: auto;
-      cursor: crosshair;
+      cursor: default;
     }
 
     #canvas-inner {
@@ -196,6 +279,8 @@
       user-select: none;
       box-shadow: var(--shadow-2);
       transition: box-shadow var(--transition-quick);
+      touch-action: none;
+      z-index: var(--layer-card);
     }
 
     .card:hover { box-shadow: var(--shadow-card-hover); }
@@ -262,6 +347,83 @@
       margin: var(--size-1);
       border: 2px solid var(--surface-4);
     }
+
+    /* ===== Frame ===== */
+    .frame {
+      position: absolute;
+      min-width: var(--frame-min-w);
+      min-height: var(--frame-min-h);
+      background: var(--frame-bg);
+      border: 2px dashed var(--frame-border);
+      border-radius: var(--radius-5);
+      z-index: var(--layer-frame);
+      user-select: none;
+      touch-action: none;
+    }
+
+    .frame-label {
+      position: absolute;
+      top: -12px;
+      left: 12px;
+      background: var(--frame-label-bg);
+      color: var(--text-on-brand);
+      font-size: var(--font-size-00);
+      font-weight: var(--font-weight-6);
+      text-transform: uppercase;
+      padding: 2px 10px;
+      border-radius: var(--radius-round);
+      cursor: grab;
+      letter-spacing: 0.04em;
+    }
+
+    .frame-delete {
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      background: var(--surface-4);
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: var(--font-size-0);
+      line-height: 1;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-round);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity var(--transition-quick);
+    }
+
+    .frame:hover .frame-delete { opacity: 1; }
+    .frame-delete:hover { color: var(--brand); background: var(--surface-3); }
+
+    .frame-resize {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      opacity: 0;
+      transition: opacity var(--transition-quick);
+    }
+
+    .frame:hover .frame-resize { opacity: 1; }
+
+    .frame-resize::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-right: 2px solid var(--frame-border);
+      border-bottom: 2px solid var(--frame-border);
+    }
+
+    .frame.dragging { opacity: 0.85; }
 
     /* ===== Modal ===== */
     .modal-overlay {
@@ -337,8 +499,33 @@
 <body>
   <div id="toolbar">
     <h1>moody-box</h1>
-    <button class="tool-btn" onclick="openModal()">+ Add Card</button>
     <button class="tool-btn" id="btn-link" onclick="linkFile()">Link File</button>
+  </div>
+
+  <div id="toolbox">
+    <button class="toolbox-btn active" id="tool-select" title="Select" onclick="setTool('select')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 3l10 7-5 1-2 5z"/></svg>
+    </button>
+    <div class="toolbox-sep"></div>
+    <button class="toolbox-btn" title="Add Frame" onclick="openFrameModal()">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 2"><rect x="2" y="2" width="16" height="16" rx="3"/></svg>
+    </button>
+    <div class="toolbox-sep"></div>
+    <button class="toolbox-btn" title="Add Idea" onclick="quickAdd('idea')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 3a5 5 0 0 1 3 9v2H7v-2a5 5 0 0 1 3-9z"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+    </button>
+    <button class="toolbox-btn" title="Add Note" onclick="quickAdd('note')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4h12v12H8l-4-4V4z"/><line x1="7" y1="8" x2="13" y2="8"/><line x1="7" y1="11" x2="11" y2="11"/></svg>
+    </button>
+    <button class="toolbox-btn" title="Add Image" onclick="quickAdd('image')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="14" height="12" rx="2"/><circle cx="7.5" cy="8.5" r="1.5"/><path d="M3 13l4-4 3 3 2-2 5 5"/></svg>
+    </button>
+    <button class="toolbox-btn" title="Add Link" onclick="quickAdd('link')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 12l4-4"/><path d="M11 7l2-2a2.5 2.5 0 0 1 3.5 3.5l-2 2"/><path d="M9 13l-2 2a2.5 2.5 0 0 1-3.5-3.5l2-2"/></svg>
+    </button>
+    <button class="toolbox-btn" title="Add Palette" onclick="quickAdd('palette')">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><circle cx="8" cy="8" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="7" cy="11.5" r="1.2" fill="currentColor"/></svg>
+    </button>
   </div>
 
   <div id="canvas">
@@ -369,11 +556,33 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="frame-modal">
+    <div class="modal">
+      <h2>Add Frame</h2>
+      <label>Label</label>
+      <input type="text" id="frame-label" placeholder="e.g. Color Inspiration, Typography...">
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeFrameModal()">Cancel</button>
+        <button class="btn-add" onclick="addFrameFromModal()">Add</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const canvasInner = document.getElementById('canvas-inner');
     const canvasEl = document.getElementById('canvas');
     let cards = [];
+    let frames = [];
     let nextId = 1;
+    let nextFrameId = 1;
+    let activeTool = 'select';
+
+    function setTool(tool) {
+      activeTool = tool;
+      document.querySelectorAll('.toolbox-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tool-select').classList.add('active');
+      canvasEl.style.cursor = 'default';
+    }
 
     // --- Persistence: File System Access API ---
     let fileHandle = null;
@@ -446,7 +655,7 @@
           if (req !== 'granted') return;
         }
         const writable = await fileHandle.createWritable();
-        await writable.write(JSON.stringify({ cards }, null, 2));
+        await writable.write(JSON.stringify({ cards, frames }, null, 2));
         await writable.close();
       } catch (e) {
         console.error('File save failed:', e);
@@ -464,8 +673,12 @@
         const file = await fileHandle.getFile();
         const data = JSON.parse(await file.text());
         canvasInner.querySelectorAll('.card').forEach(c => c.remove());
+        canvasInner.querySelectorAll('.frame').forEach(f => f.remove());
         cards = data.cards || [];
+        frames = data.frames || [];
         nextId = cards.reduce((max, c) => Math.max(max, c.id + 1), 1);
+        nextFrameId = frames.reduce((max, f) => Math.max(max, f.id + 1), 1);
+        frames.forEach(f => renderFrame(f));
         cards.forEach(c => renderCard(c));
       } catch (e) {
         console.error('File load failed:', e);
@@ -549,6 +762,147 @@
       });
     }
 
+    // --- Frame rendering ---
+    function renderFrame(frame) {
+      const el = document.createElement('div');
+      el.className = 'frame';
+      el.dataset.frameId = frame.id;
+      el.style.left = frame.x + 'px';
+      el.style.top = frame.y + 'px';
+      el.style.width = frame.w + 'px';
+      el.style.height = frame.h + 'px';
+
+      el.innerHTML = `
+        <span class="frame-label">${escapeHtml(frame.label)}</span>
+        <button class="frame-delete" onclick="deleteFrame(${frame.id})">&times;</button>
+        <div class="frame-resize"></div>
+      `;
+
+      makeFrameDraggable(el, frame);
+      makeFrameResizable(el, frame);
+      makeFrameLabelEditable(el, frame);
+      canvasInner.appendChild(el);
+    }
+
+    function makeFrameLabelEditable(el, frame) {
+      const label = el.querySelector('.frame-label');
+      label.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = frame.label;
+        input.style.cssText = `
+          font-size: var(--font-size-00); font-weight: 600; text-transform: uppercase;
+          letter-spacing: 0.04em; border: none; outline: none; padding: 2px 6px;
+          border-radius: 4px; width: 120px; background: var(--surface-1); color: var(--text-1);
+        `;
+        label.textContent = '';
+        label.appendChild(input);
+        input.focus();
+        input.select();
+
+        const finish = () => {
+          const val = input.value.trim() || frame.label;
+          frame.label = val;
+          label.textContent = val;
+          saveToFile();
+        };
+        input.addEventListener('blur', finish);
+        input.addEventListener('keydown', (e2) => {
+          if (e2.key === 'Enter') input.blur();
+          if (e2.key === 'Escape') { input.value = frame.label; input.blur(); }
+        });
+      });
+    }
+
+    function getCardsInFrame(frame) {
+      return cards.filter(c =>
+        c.x >= frame.x && c.x < frame.x + frame.w &&
+        c.y >= frame.y && c.y < frame.y + frame.h
+      );
+    }
+
+    function makeFrameDraggable(el, frame) {
+      const label = el.querySelector('.frame-label');
+      let startX, startY, origX, origY, childCards;
+
+      label.addEventListener('pointerdown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        e.preventDefault();
+        e.stopPropagation();
+        el.classList.add('dragging');
+        label.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = frame.x;
+        origY = frame.y;
+        // Snapshot cards inside this frame and their original positions
+        childCards = getCardsInFrame(frame).map(c => ({
+          card: c,
+          origX: c.x,
+          origY: c.y,
+          el: canvasInner.querySelector(`.card[data-id="${c.id}"]`)
+        }));
+
+        const onMove = (e2) => {
+          const dx = e2.clientX - startX;
+          const dy = e2.clientY - startY;
+          frame.x = origX + dx;
+          frame.y = origY + dy;
+          el.style.left = frame.x + 'px';
+          el.style.top = frame.y + 'px';
+          // Move child cards along with frame
+          for (const child of childCards) {
+            child.card.x = child.origX + dx;
+            child.card.y = child.origY + dy;
+            child.el.style.left = child.card.x + 'px';
+            child.el.style.top = child.card.y + 'px';
+          }
+        };
+
+        const onUp = () => {
+          el.classList.remove('dragging');
+          label.removeEventListener('pointermove', onMove);
+          label.removeEventListener('pointerup', onUp);
+          saveToFile();
+        };
+
+        label.addEventListener('pointermove', onMove);
+        label.addEventListener('pointerup', onUp);
+      });
+    }
+
+    function makeFrameResizable(el, frame) {
+      const handle = el.querySelector('.frame-resize');
+      let startX, startY, origW, origH;
+
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        handle.setPointerCapture(e.pointerId);
+        startX = e.clientX;
+        startY = e.clientY;
+        origW = frame.w;
+        origH = frame.h;
+
+        const onMove = (e2) => {
+          frame.w = Math.max(200, origW + (e2.clientX - startX));
+          frame.h = Math.max(150, origH + (e2.clientY - startY));
+          el.style.width = frame.w + 'px';
+          el.style.height = frame.h + 'px';
+        };
+
+        const onUp = () => {
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onUp);
+          saveToFile();
+        };
+
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onUp);
+      });
+    }
+
     // --- Add / Delete ---
     function addCard(type, content, x, y) {
       const card = { id: nextId++, type, content, x: x ?? 100, y: y ?? 100 };
@@ -565,8 +919,28 @@
       saveToFile();
     }
 
-    // --- Modal ---
-    function openModal() {
+    function addFrame(label, x, y, w, h) {
+      const frame = { id: nextFrameId++, label, x: x ?? 100, y: y ?? 100, w: w ?? 400, h: h ?? 300 };
+      frames.push(frame);
+      renderFrame(frame);
+      saveToFile();
+      return frame;
+    }
+
+    function deleteFrame(id) {
+      frames = frames.filter(f => f.id !== id);
+      const el = canvasInner.querySelector(`.frame[data-frame-id="${id}"]`);
+      if (el) el.remove();
+      saveToFile();
+    }
+
+    // --- Card Modal ---
+    function openModal(presetType) {
+      if (presetType) {
+        document.getElementById('card-type').value = presetType;
+        document.getElementById('file-picker-row').style.display =
+          presetType === 'image' ? '' : 'none';
+      }
       document.getElementById('modal').classList.add('active');
       document.getElementById('card-content').focus();
     }
@@ -610,15 +984,39 @@
       closeModal();
     }
 
+    // --- Quick add from toolbox ---
+    function quickAdd(type) {
+      openModal(type);
+    }
+
+    // --- Frame Modal ---
+    function openFrameModal() {
+      document.getElementById('frame-modal').classList.add('active');
+      document.getElementById('frame-label').focus();
+    }
+
+    function closeFrameModal() {
+      document.getElementById('frame-modal').classList.remove('active');
+      document.getElementById('frame-label').value = '';
+    }
+
+    function addFrameFromModal() {
+      const label = document.getElementById('frame-label').value.trim();
+      if (!label) return;
+      const rect = canvasEl.getBoundingClientRect();
+      const x = canvasEl.scrollLeft + rect.width / 2 - 200 + (Math.random() * 60 - 30);
+      const y = canvasEl.scrollTop + rect.height / 2 - 150 + (Math.random() * 60 - 30);
+      addFrame(label, x, y);
+      closeFrameModal();
+    }
+
     // --- Click-to-add on canvas ---
     canvasInner.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.card')) return;
+      if (e.target.closest('.card') || e.target.closest('.frame')) return;
       const rect = canvasInner.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      // Quick-add a blank idea card at click position
-      const content = prompt('Quick idea:');
-      if (content) addCard('idea', content, x, y);
+      openModal('idea');
     });
 
     // --- Keyboard shortcut ---
@@ -626,8 +1024,12 @@
       if (e.key === 'n' && !e.ctrlKey && !e.metaKey && e.target === document.body) {
         openModal();
       }
+      if (e.key === 'f' && !e.ctrlKey && !e.metaKey && e.target === document.body) {
+        openFrameModal();
+      }
       if (e.key === 'Escape') {
         closeModal();
+        closeFrameModal();
       }
     });
 
@@ -635,12 +1037,18 @@
     window.moodyBox = {
       add: (type, content, x, y) => addCard(type, content, x, y),
       remove: (id) => deleteCard(id),
+      addFrame: (label, x, y, w, h) => addFrame(label, x, y, w, h),
+      removeFrame: (id) => deleteFrame(id),
       list: () => [...cards],
+      listFrames: () => [...frames],
       reload: () => loadFromFile(),
       clear: () => {
         canvasInner.querySelectorAll('.card').forEach(c => c.remove());
+        canvasInner.querySelectorAll('.frame').forEach(f => f.remove());
         cards = [];
+        frames = [];
         nextId = 1;
+        nextFrameId = 1;
         saveToFile();
       }
     };

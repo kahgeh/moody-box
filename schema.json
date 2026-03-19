@@ -21,6 +21,21 @@
           "y": { "type": "number", "description": "Y position on canvas (0-4000)" }
         }
       }
+    },
+    "frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "x", "y", "w", "h"],
+        "properties": {
+          "id": { "type": "integer", "description": "Unique frame ID" },
+          "label": { "type": "string", "description": "Frame label displayed above the frame" },
+          "x": { "type": "number", "description": "X position on canvas (0-4000)" },
+          "y": { "type": "number", "description": "Y position on canvas (0-4000)" },
+          "w": { "type": "number", "description": "Frame width in pixels (min 200)" },
+          "h": { "type": "number", "description": "Frame height in pixels (min 150)" }
+        }
+      }
     }
   }
 }
