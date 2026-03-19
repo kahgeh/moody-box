@@ -17,6 +17,34 @@ Open `index.html` in a browser. That's it.
 
 To persist to a file on disk, click **Link File** in the toolbar and pick (or create) a `board.json`. The handle is remembered across sessions — subsequent saves happen automatically.
 
+## Board Schema
+
+The `board.json` file follows [`schema.json`](schema.json). Agents can edit it directly:
+
+```json
+{
+  "cards": [
+    {
+      "id": 1,
+      "type": "idea",
+      "content": "Short thought or inspiration",
+      "x": 200,
+      "y": 150
+    }
+  ]
+}
+```
+
+| Field     | Type    | Description                                                                 |
+|-----------|---------|-----------------------------------------------------------------------------|
+| `id`      | integer | Unique card ID. Must not collide with existing IDs.                         |
+| `type`    | string  | One of: `idea`, `note`, `image`, `link`, `palette`                          |
+| `content` | string  | Card text. For `image`: a URL. For `palette`: comma-separated hex colors.   |
+| `x`       | number  | X position on canvas (0–4000)                                               |
+| `y`       | number  | Y position on canvas (0–4000)                                               |
+
+When editing `board.json` directly, click **Reload** in the app (or call `moodyBox.reload()`) to pick up changes.
+
 ## Programmatic API
 
 The `window.moodyBox` object exposes:
