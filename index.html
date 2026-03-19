@@ -375,69 +375,36 @@
     let cards = [];
     let nextId = 1;
 
-    // --- Persistence: IndexedDB (auto-save) ---
-    const DB_NAME = 'moody-box';
-    const DB_STORE = 'board';
-    const DB_KEY = 'current';
+    // --- Persistence: File System Access API ---
+    let fileHandle = null;
 
-    function openDB() {
+    // --- Handle store: IndexedDB keyed by location ---
+    const HANDLE_DB = 'moody-box-handles';
+    const HANDLE_STORE = 'handles';
+    const HANDLE_KEY = window.location.pathname;
+
+    function openHandleDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+        const req = indexedDB.open(HANDLE_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(HANDLE_STORE);
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function saveToDB() {
-      const db = await openDB();
-      const tx = db.transaction(DB_STORE, 'readwrite');
-      tx.objectStore(DB_STORE).put({ cards }, DB_KEY);
-      db.close();
-      saveToLinkedFile();
-    }
-
-    async function loadFromDB() {
-      try {
-        const db = await openDB();
-        const data = await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, 'readonly');
-          const req = tx.objectStore(DB_STORE).get(DB_KEY);
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-        db.close();
-        if (!data) return false;
-        canvasInner.querySelectorAll('.card').forEach(c => c.remove());
-        cards = data.cards || [];
-        nextId = cards.reduce((max, c) => Math.max(max, c.id + 1), 1);
-        cards.forEach(c => renderCard(c));
-        return true;
-      } catch (e) {
-        console.error('Failed to load from IndexedDB:', e);
-        return false;
-      }
-    }
-
-    // --- Persistence: File System Access API (remembered handle) ---
-    const HANDLE_KEY = 'file-handle';
-    let fileHandle = null;
-
     async function storeHandle(handle) {
-      fileHandle = handle;
-      const db = await openDB();
-      const tx = db.transaction(DB_STORE, 'readwrite');
-      tx.objectStore(DB_STORE).put(handle, HANDLE_KEY);
+      const db = await openHandleDB();
+      const tx = db.transaction(HANDLE_STORE, 'readwrite');
+      tx.objectStore(HANDLE_STORE).put(handle, HANDLE_KEY);
       db.close();
-      updateLinkButton();
     }
 
     async function restoreHandle() {
       try {
-        const db = await openDB();
+        const db = await openHandleDB();
         const handle = await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, 'readonly');
-          const req = tx.objectStore(DB_STORE).get(HANDLE_KEY);
+          const tx = db.transaction(HANDLE_STORE, 'readonly');
+          const req = tx.objectStore(HANDLE_STORE).get(HANDLE_KEY);
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => reject(req.error);
         });
@@ -459,16 +426,18 @@
     async function linkFile() {
       try {
         const [handle] = await window.showOpenFilePicker({
-          types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
+          types: [{ description: 'JSON files', accept: { 'application/json': ['.json'], 'text/plain': ['.json'] } }],
         });
+        fileHandle = handle;
         await storeHandle(handle);
-        await loadFromLinkedFile();
+        updateLinkButton();
+        await loadFromFile();
       } catch (e) {
         if (e.name !== 'AbortError') console.error('Link failed:', e);
       }
     }
 
-    async function saveToLinkedFile() {
+    async function saveToFile() {
       if (!fileHandle) return;
       try {
         const perm = await fileHandle.queryPermission({ mode: 'readwrite' });
@@ -484,7 +453,7 @@
       }
     }
 
-    async function loadFromLinkedFile() {
+    async function loadFromFile() {
       if (!fileHandle) return;
       try {
         const perm = await fileHandle.queryPermission({ mode: 'read' });
@@ -498,7 +467,6 @@
         cards = data.cards || [];
         nextId = cards.reduce((max, c) => Math.max(max, c.id + 1), 1);
         cards.forEach(c => renderCard(c));
-        saveToDB();
       } catch (e) {
         console.error('File load failed:', e);
       }
@@ -573,7 +541,7 @@
           el.classList.remove('dragging');
           el.removeEventListener('pointermove', onMove);
           el.removeEventListener('pointerup', onUp);
-          saveToDB();
+          saveToFile();
         };
 
         el.addEventListener('pointermove', onMove);
@@ -586,7 +554,7 @@
       const card = { id: nextId++, type, content, x: x ?? 100, y: y ?? 100 };
       cards.push(card);
       renderCard(card);
-      saveToDB();
+      saveToFile();
       return card;
     }
 
@@ -594,7 +562,7 @@
       cards = cards.filter(c => c.id !== id);
       const el = canvasInner.querySelector(`.card[data-id="${id}"]`);
       if (el) el.remove();
-      saveToDB();
+      saveToFile();
     }
 
     // --- Modal ---
@@ -668,19 +636,19 @@
       add: (type, content, x, y) => addCard(type, content, x, y),
       remove: (id) => deleteCard(id),
       list: () => [...cards],
-      reload: () => loadFromDB(),
+      reload: () => loadFromFile(),
       clear: () => {
         canvasInner.querySelectorAll('.card').forEach(c => c.remove());
         cards = [];
         nextId = 1;
-        saveToDB();
+        saveToFile();
       }
     };
 
-    // Auto-load on start
+    // Restore saved file handle and auto-load
     (async () => {
       await restoreHandle();
-      await loadFromDB();
+      await loadFromFile();
     })();
   </script>
 </body>
